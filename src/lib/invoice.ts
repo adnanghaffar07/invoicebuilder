@@ -9,6 +9,7 @@ export const TAX_RATES = [0, 5, 7.5, 8, 10, 12, 13, 15, 16, 17, 18, 20, 21];
 export const LOCATIONS: [Loc, string][] = [
   ["sender", "Below From (Sender)"],
   ["client", "Below To (Recipient)"],
+  ["above", "Above items"],
   ["items", "Below items"],
   ["summary", "Below invoice summary"],
 ];
@@ -116,6 +117,7 @@ export function newDraft(opts: {
     showNotes: false,
     notesLoc: "items",
     payment: { ...blankPayment(), ...(opts.payment || {}) },
+    paymentLoc: "above",
     showPayment: hasPay,
     custom: [],
     source: "manual",
@@ -128,7 +130,7 @@ export function newDraft(opts: {
 type DbInvoice = {
   id: string; number: string; status: Status; issue_date: string; due_date: string | null; currency: string;
   logo_url: string | null; sender_snapshot: Partial<Party> | null; client_snapshot: Partial<Party> | null;
-  notes: string | null; notes_location: Loc; payment: Partial<Payment> | null; show_payment: boolean;
+  notes: string | null; notes_location: Loc; payment: Partial<Payment> | null; payment_location: Loc | null; show_payment: boolean;
   source: InvoiceDraft["source"]; cloned_from: string | null;
 };
 type DbItem = { name: string; description: string | null; quantity: number | string; unit_price: number | string; tax_rate: number | string };
@@ -155,6 +157,7 @@ export function draftFromDb(inv: DbInvoice, items: DbItem[], fields: DbField[]):
     showNotes: !!inv.notes,
     notesLoc: inv.notes_location || "items",
     payment: { ...blankPayment(), ...(inv.payment || {}) },
+    paymentLoc: inv.payment_location || "above",
     showPayment: inv.show_payment,
     custom: fields.map((f): CustomField => ({ key: key(), loc: f.location, name: f.name, content: f.content })),
     source: inv.source,

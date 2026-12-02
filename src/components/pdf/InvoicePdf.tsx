@@ -50,8 +50,18 @@ function partyLines(p: Party, client: boolean) {
 
 export function InvoicePdf({ v, logo }: { v: InvoiceDraft; logo: string | null }) {
   const t = totals(v.items);
+  const p = v.payment;
+  const pay = ([["Bank", p.bank], ["Beneficiary Name", p.beneficiary], ["Transfer Type", p.transferType], ["Account No", p.account],
+    ["Routing No", p.routing], ["SWIFT / IBAN", p.swift], ["Email", p.email], ["", p.other]] as [string, string][]).filter((r) => r[1]);
+  const inColumn = (loc: Loc) => loc === "sender" || loc === "client";
   const extras = (loc: Loc) => (
     <>
+      {v.showPayment && pay.length > 0 && v.paymentLoc === loc && (
+        <View style={inColumn(loc) ? { marginTop: 12 } : s.block} wrap={false}>
+          <Text style={inColumn(loc) ? s.h4 : s.h5}>{inColumn(loc) ? "Payment information" : "PAYMENT INFORMATION"}</Text>
+          {pay.map(([l, x], i) => <Text key={i}>{l ? `${l}: ` : ""}{x}</Text>)}
+        </View>
+      )}
       {v.custom.filter((c) => c.loc === loc).map((c) => (
         <Text key={c.key} style={{ marginTop: loc === "sender" || loc === "client" ? 6 : 0 }}>
           <Text style={s.bold}>{c.name}: </Text>{c.content}
@@ -60,9 +70,6 @@ export function InvoicePdf({ v, logo }: { v: InvoiceDraft; logo: string | null }
       {v.showNotes && v.notes && v.notesLoc === loc && <Text style={[s.notes, { marginTop: 8 }]}>{v.notes}</Text>}
     </>
   );
-  const p = v.payment;
-  const pay = ([["Bank", p.bank], ["Beneficiary Name", p.beneficiary], ["Transfer Type", p.transferType], ["Account No", p.account],
-    ["Routing No", p.routing], ["SWIFT / IBAN", p.swift], ["Email", p.email], ["", p.other]] as [string, string][]).filter((r) => r[1]);
   const items = v.items.filter((i) => i.name || i.qty || i.price || i.desc);
 
   return (
@@ -93,12 +100,7 @@ export function InvoicePdf({ v, logo }: { v: InvoiceDraft; logo: string | null }
           </View>
         </View>
 
-        {v.showPayment && pay.length > 0 && (
-          <View style={s.block} wrap={false}>
-            <Text style={s.h5}>PAYMENT INFORMATION</Text>
-            {pay.map(([l, x], i) => <Text key={i}>{l ? `${l}: ` : ""}{x}</Text>)}
-          </View>
-        )}
+        <View style={{ marginBottom: 14 }}>{extras("above")}</View>
 
         <View style={s.table}>
           <View style={s.th} fixed>

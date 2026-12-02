@@ -16,7 +16,7 @@ export function NewInvoice(props: {
     let d: InvoiceDraft | null = null;
     try {
       const raw = sessionStorage.getItem(IMPORT_KEY);
-      if (raw) d = JSON.parse(raw) as InvoiceDraft;
+      if (raw) d = { ...props.defaults, ...(JSON.parse(raw) as InvoiceDraft) };
       sessionStorage.removeItem(IMPORT_KEY);
     } catch {}
     setImported(!!d);

@@ -1,4 +1,4 @@
-export type Loc = "sender" | "client" | "items" | "summary";
+export type Loc = "sender" | "client" | "above" | "items" | "summary";
 export type Status = "draft" | "sent" | "paid" | "void";
 export type Source = "manual" | "import" | "duplicate";
 
@@ -61,6 +61,7 @@ export type InvoiceDraft = {
   showNotes: boolean;
   notesLoc: Loc;
   payment: Payment;
+  paymentLoc: Loc;
   showPayment: boolean;
   custom: CustomField[];
   source: Source;

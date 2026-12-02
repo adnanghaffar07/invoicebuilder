@@ -173,6 +173,25 @@ export function InvoiceEditor({ initial, logoUrl, savedClients, userId, defaultC
             ))}
           </div>
         )}
+        {v.showPayment && v.paymentLoc === loc && (
+          <div className="block">
+            <h3>
+              Payment information
+              <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <select className="inp locsel" aria-label="Payment information location" value={v.paymentLoc} onChange={(e) => update({ paymentLoc: e.target.value as Loc })}>
+                  {LOCATIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+                <button type="button" className="btn g sm" onClick={() => setOpen({ kind: "payment" })}>Edit</button>
+                <button type="button" className="btn g sm" onClick={() => update({ showPayment: false })}>Remove</button>
+              </span>
+            </h3>
+            {payRows.length ? (
+              <div className="pay">{payRows.map(([l, x]) => <div key={l}><span>{l}:</span> {x}</div>)}</div>
+            ) : (
+              <p className="sub">No payment details yet.</p>
+            )}
+          </div>
+        )}
         {v.showNotes && v.notesLoc === loc && (
           <div className="block">
             <h3>
@@ -255,7 +274,9 @@ export function InvoiceEditor({ initial, logoUrl, savedClients, userId, defaultC
             </div>
           </div>
 
-          <div className="items">
+          {extras("above")}
+
+          <div className="items" style={{ marginTop: 22 }}>
             <div className="ihead"><span>Name</span><span>Quantity</span><span>Unit price</span><span>Tax</span><span>Subtotal</span><span /></div>
             {v.items.length === 0 && <div className="noitems">No items. Add one below.</div>}
             {v.items.map((it) => {
@@ -288,23 +309,6 @@ export function InvoiceEditor({ initial, logoUrl, savedClients, userId, defaultC
           </button>
 
           {extras("items")}
-
-          {v.showPayment && (
-            <div className="block">
-              <h3>
-                Payment information
-                <span style={{ display: "flex", gap: 8 }}>
-                  <button type="button" className="btn g sm" onClick={() => setOpen({ kind: "payment" })}>Edit</button>
-                  <button type="button" className="btn g sm" onClick={() => update({ showPayment: false })}>Remove</button>
-                </span>
-              </h3>
-              {payRows.length ? (
-                <div className="pay">{payRows.map(([l, x]) => <div key={l}><span>{l}:</span> {x}</div>)}</div>
-              ) : (
-                <p className="sub">No payment details yet.</p>
-              )}
-            </div>
-          )}
 
           <div className="sum">
             <div className="g">
@@ -345,7 +349,7 @@ export function InvoiceEditor({ initial, logoUrl, savedClients, userId, defaultC
           onSave={(p, currency) => { update({ client: p, currency }); setOpen(null); }} />
       )}
       {open?.kind === "payment" && (
-        <PaymentModal value={v.payment} onClose={() => setOpen(null)} onSave={(p: Payment) => { update({ payment: p, showPayment: true }); setOpen(null); }} />
+        <PaymentModal value={v.payment} loc={v.paymentLoc} onClose={() => setOpen(null)} onSave={(p: Payment, loc: Loc) => { update({ payment: p, paymentLoc: loc, showPayment: true }); setOpen(null); }} />
       )}
       {open?.kind === "field" && (
         <CustomFieldModal

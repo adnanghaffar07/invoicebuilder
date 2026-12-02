@@ -132,13 +132,20 @@ export function ClientModal({ value, currency, saved, onSave, onClose }: {
   );
 }
 
-export function PaymentModal({ value, onSave, onClose }: { value: Payment; onSave: (p: Payment) => void; onClose: () => void }) {
+export function PaymentModal({ value, loc: initialLoc, onSave, onClose }: { value: Payment; loc: Loc; onSave: (p: Payment, loc: Loc) => void; onClose: () => void }) {
   const [p, setP] = useState<Payment>({ ...value });
+  const [loc, setLoc] = useState<Loc>(initialLoc);
   const set = (k: keyof Payment, v: string) => setP((o) => ({ ...o, [k]: v }));
   return (
     <Modal title="Payment information" onClose={onClose}>
-      <form onSubmit={(e) => { e.preventDefault(); onSave(trimAll(p)); }}>
+      <form onSubmit={(e) => { e.preventDefault(); onSave(trimAll(p), loc); }}>
         <div className="fg">
+          <label className="full">
+            <span>Display location</span>
+            <select className="inp" value={loc} onChange={(e) => setLoc(e.target.value as Loc)}>
+              {LOCATIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </label>
           <Field label="Bank" autoFocus value={p.bank} onChange={(v) => set("bank", v)} />
           <Field label="Beneficiary name" value={p.beneficiary} onChange={(v) => set("beneficiary", v)} />
           <Field label="Transfer type" ph="e.g. Business Checking, Wire, ACH" value={p.transferType} onChange={(v) => set("transferType", v)} />
