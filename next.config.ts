@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_URL: supabaseUrl,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: supabaseKey,
   },
+  // pdf.js loads its worker by path; make sure the import route ships it.
+  outputFileTracingIncludes: {
+    "/api/import": ["./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
+  },
   // These run on the server only and must not be bundled.
   serverExternalPackages: ["@react-pdf/renderer", "pdfjs-dist"],
   experimental: {
