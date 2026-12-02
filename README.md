@@ -22,6 +22,7 @@ A Next.js + Supabase invoice app: a dashboard with search and date filters, an i
 2. **Auth:** go to Supabase → Authentication → Providers and check that Email is enabled. For **Continue as guest**, also turn on **Allow anonymous sign-ins** (Authentication → Sign In / Providers). Guests get a real account with every feature and can add an email on the Account page to keep it. Supabase recommends turning on CAPTCHA if you allow guests on a public site. Under URL Configuration, add your site URL and `https://YOUR-SITE/auth/callback` to the redirect URLs.
 3. **Environment:** copy `.env.example` to `.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key), from Supabase → Project Settings → API
+   - The shorter names `SUPABASE_URL` and `SUPABASE_ANON_KEY` also work (for example in Vercel).
    - `SUPABASE_SECRET_KEY`, which is server-only and never sent to the browser. It lets **Continue as guest** create a private guest account when anonymous sign-ins are off, and lets guests save their account with an email and password.
    - `ANTHROPIC_API_KEY` (optional). With it, Claude reads imported invoices in any layout, including scans and images. Without it, PDFs with a text layer are read by the built-in parser.
 4. **Run:**
