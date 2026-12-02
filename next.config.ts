@@ -16,12 +16,14 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_URL: supabaseUrl,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: supabaseKey,
   },
-  // pdf.js loads its worker by path; make sure the import route ships it.
+  // Files these libraries load by path at runtime, which the bundler can't see:
+  // pdf.js's worker (import route) and pdfkit's built-in fonts (PDF download).
   outputFileTracingIncludes: {
     "/api/import": ["./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
+    "/api/invoices/[id]/pdf": ["./node_modules/pdfkit/js/standard-fonts/**/*"],
   },
   // These run on the server only and must not be bundled.
-  serverExternalPackages: ["@react-pdf/renderer", "pdfjs-dist"],
+  serverExternalPackages: ["@react-pdf/renderer", "pdfkit", "pdfjs-dist"],
   experimental: {
     serverActions: { bodySizeLimit: "4mb" },
   },
