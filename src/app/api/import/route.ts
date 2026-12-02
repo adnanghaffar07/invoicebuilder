@@ -6,6 +6,7 @@ import { claudeEnabled, claudeParse } from "@/lib/import/claude";
 import { pdfLines } from "@/lib/import/pdf-text";
 import { heurParse } from "@/lib/import/parse-text";
 import type { ParsedInvoice } from "@/lib/types";
+import { deepClean } from "@/lib/sanitize";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -58,6 +59,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "This PDF couldn’t be opened. It may be protected or damaged." }, { status: 422 });
     }
   }
+
+  parsed = deepClean(parsed);
 
   // Keep the original file and what was read from it.
   const safe = file.name.replace(/[^\w.-]+/g, "_").slice(-80) || "invoice";

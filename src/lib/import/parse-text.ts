@@ -7,9 +7,18 @@ export type TextItem = { x: number; y: number; w: number; h: number; str: string
 type Cell = { x: number; x2: number; str: string };
 export type Line = { y: number; h: number; items: TextItem[]; cells: Cell[]; text: string };
 
+// Same rules as src/lib/sanitize.ts (kept here so this file has no imports).
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFE\uFFFF]/g;
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+/** Normalise ligatures (ﬁ → fi) and drop characters Postgres can't store. */
+export const cleanPdfText = (s: string) => s.normalize("NFKC").replace(LONE_SURROGATE, "").replace(CONTROL, "");
+
 /** Group positioned text pieces into visual lines and cells. */
 export function toLines(input: TextItem[]): Line[] {
-  const items = [...input].sort((a, b) => a.y - b.y || a.x - b.x);
+  const items = input
+    .map((i) => ({ ...i, str: cleanPdfText(i.str).trim() }))
+    .filter((i) => i.str)
+    .sort((a, b) => a.y - b.y || a.x - b.x);
   const lines: Line[] = [];
   for (const it of items) {
     const l = lines[lines.length - 1];
@@ -182,7 +191,7 @@ export function heurParse(lines: Line[], countries: string[]): ParsedInvoice {
       const k = mm[1].toLowerCase(), v = mm[2].trim();
       if (/routing|aba|sort code/.test(k)) Q.routing = v;
       else if (/swift|iban|bic/.test(k)) Q.swift = v;
-      else if (/beneficiary|account (name|holder)/.test(k)) Q.beneficiary = v;
+      else if (/bene\W{0,2}\w{0,3}ciary|beneficiary|account (name|holder)|payee/.test(k)) Q.beneficiary = v;
       else if (/transfer|account type/.test(k)) Q.transferType = v;
       else if (/account/.test(k)) Q.account = v;
       else if (/bank/.test(k)) Q.bank = v;

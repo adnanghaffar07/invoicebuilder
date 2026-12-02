@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { InvoiceDraft } from "@/lib/types";
+import { deepClean } from "@/lib/sanitize";
 
 type Result<T = undefined> = { ok: true; id?: string; data?: T } | { ok: false; error: string };
 
@@ -43,7 +44,7 @@ function friendly(e: { code?: string; message: string }): string {
 }
 
 export async function saveInvoice(draft: InvoiceDraft, makeDefaultSender: boolean): Promise<Result> {
-  const parsed = schema.safeParse(draft);
+  const parsed = schema.safeParse(deepClean(draft));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message || "Some fields are not valid." };
   const d = parsed.data;
   const payload = {

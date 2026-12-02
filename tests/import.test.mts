@@ -68,3 +68,20 @@ test("date formats", () => {
   assert.equal(toISO("30/10/2026"), "2026-10-30");
   assert.equal(toISO("October 30th, 2026"), "2026-10-30");
 });
+
+test("strips characters Postgres rejects and keeps ligature words readable", () => {
+  const item = (str: string, x: number, y: number): TextItem => ({ x, y, w: str.length * 5, h: 10, str });
+  const lines = toLines([
+    item("PAYMENT INFORMATION", 40, 100),
+    item("Bank: Chase", 40, 114),
+    item("Bene\u0000ciary Name: Jordan Lee", 40, 128),
+    item("Account No: 123\u0007456", 40, 142),
+    item("Product  Quantity  Unit Price", 40, 170),
+  ]);
+  const p = heurParse(lines, COUNTRIES);
+  assert.equal(p.payment.bank, "Chase");
+  assert.equal(p.payment.beneficiary, "Jordan Lee");
+  assert.equal(p.payment.account, "123456");
+  assert.ok(!/[\u0000-\u001f]/.test(JSON.stringify(p)), "no control characters left");
+  assert.equal(toLines([item("\ufb01le", 0, 0)])[0].text, "file", "ﬁ ligature normalised");
+});
