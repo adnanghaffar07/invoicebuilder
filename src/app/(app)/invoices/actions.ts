@@ -27,8 +27,9 @@ const schema = z.object({
   items: z.array(z.object({ name: z.string().max(500), desc: z.string().max(2000), qty: z.string().max(40), price: z.string().max(40), tax: z.number().min(0).max(100) })).max(500),
   notes: z.string().max(5000),
   showNotes: z.boolean(),
-  notesLoc: z.enum(["sender", "client", "above", "items", "summary"]),
-  paymentLoc: z.enum(["sender", "client", "above", "items", "summary"]),
+  // Defaults keep saves working from tabs opened before a new field existed.
+  notesLoc: z.enum(["sender", "client", "above", "items", "summary"]).default("items"),
+  paymentLoc: z.enum(["sender", "client", "above", "items", "summary"]).default("above"),
   payment: z.record(z.string().max(500)),
   showPayment: z.boolean(),
   custom: z.array(z.object({ loc: z.enum(["sender", "client", "above", "items", "summary"]), name: z.string().max(200), content: z.string().max(2000) })).max(50),
@@ -36,6 +37,12 @@ const schema = z.object({
   importId: z.string().uuid().nullable(),
   clonedFrom: z.string().uuid().nullable(),
 });
+
+const FIELD_NAMES: Record<string, string> = {
+  number: "Invoice number", issueDate: "Issue date", dueDate: "Due date", status: "Status", currency: "Currency",
+  sender: "Company info", client: "Client info", items: "Invoice items", notes: "Description", payment: "Payment information",
+  paymentLoc: "Payment location", notesLoc: "Description location", custom: "Custom fields",
+};
 
 function friendly(e: { code?: string; message: string }): string {
   if (e.code === "23505") return "That invoice number is already used. Choose another number.";
@@ -46,7 +53,11 @@ function friendly(e: { code?: string; message: string }): string {
 
 export async function saveInvoice(draft: InvoiceDraft, makeDefaultSender: boolean): Promise<Result> {
   const parsed = schema.safeParse(deepClean(draft));
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message || "Some fields are not valid." };
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const field = issue?.path.length ? FIELD_NAMES[String(issue.path[0])] || String(issue.path.join(".")) : "";
+    return { ok: false, error: issue ? (field && issue.message === "Required" ? `${field} is missing. Reload the page and try again.` : field ? `${field}: ${issue.message}` : issue.message) : "Some fields are not valid." };
+  }
   const d = parsed.data;
   const payload = {
     ...d,
